@@ -897,4 +897,4 @@ Este documento é **vivo**. Atualizá-lo é responsabilidade compartilhada de Lu
 
 ## Changelog
 
-- **1.0** (maio/2026) — Versão inicial baseada em mescla do framework Grupo Luiz Höhl + decisões cravadas no planejamento do voice.verbium.com.br
+- **1.0** (maio/2026) — Versão inicial baseada em mescla do framework Grupo Luiz Höhl + decisões cravadas no planejamento do voice.verbium.com.br + identidade visual completa do brand book (seção 12)
