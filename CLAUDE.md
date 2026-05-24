@@ -24,6 +24,20 @@ Repositório recém-criado. Backend ainda não iniciado. Próximo passo: **Fase 
 - **Logs nunca registram conteúdo de transcrições, áudios ou mensagens** do usuário.
 - **Service role do Supabase só no backend.** Nunca exposto no frontend.
 
+## Decisões arquiteturais (sobrescrevem os 5 docs)
+
+Esta seção registra decisões posteriores aos 5 docs de planejamento. **Em conflito com `docs/`, esta seção prevalece** (e os docs devem ser atualizados quando der).
+
+### Multi-tenancy: 1 projeto Supabase, N produtos Verbium via schema
+
+- O projeto Supabase é **compartilhado** entre múltiplos produtos da Verbium. Cada produto vive em seu próprio **schema PostgreSQL** dedicado (não em projeto separado, nem com prefixo no nome da tabela).
+- Schema deste produto: **`voice`** (env `SUPABASE_SCHEMA`).
+- Todas as migrations criam objetos no schema `voice` (`CREATE TABLE voice.profiles`, função `voice.consume_credits`, etc.). Backend usa `supabase.schema('voice').from('profiles')`.
+- **Exposição do schema no Supabase:** painel → Settings → API → "Exposed schemas" → adicionar `voice` (necessário para o anon/service-role enxergar via PostgREST).
+- **`auth.users` permanece compartilhado** entre todos os produtos — limitação do Supabase, não tem como isolar. Implicação: o trigger automático `handle_new_user` previsto em `data-model.md` §4.1 **NÃO é criado** — `voice.profiles` é criado **sob demanda** no primeiro acesso autenticado pelo backend (Fase 4).
+- **LGPD:** consentimento ao termo de uso é renovado por produto. Cross-product joins são proibidos no código.
+- Schema dump isolado para backup: `pg_dump -n voice`.
+
 ## Estratégia de modelos Claude
 
 Conforme `docs/execution-plan.md` seção 1 e `docs/framework.md` seção 2.3:

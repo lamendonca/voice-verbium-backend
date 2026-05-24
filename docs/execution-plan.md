@@ -109,7 +109,7 @@ O agente DEVE parar e perguntar (não decidir sozinho) quando:
 2.3. Criar migration `20260524_001_initial_schema.sql` com todas as tabelas de `data-model.md` seção 2
 2.4. Criar migration `20260524_002_plans_seed.sql` com seed dos planos
 2.5. Criar migration `20260524_003_rls_policies.sql` com todas as policies da seção 3 de `data-model.md`
-2.6. Criar migration `20260524_004_triggers.sql` com triggers de `updated_at` e `handle_new_user`
+2.6. Criar migration `20260524_004_triggers.sql` com triggers de `updated_at`. **Não criar `handle_new_user`** — `voice.profiles` é criado sob demanda pelo backend na Fase 4 (ver `CLAUDE.md` → Decisões arquiteturais e `data-model.md` §4.1).
 2.7. **[OPUS]** Criar migration `20260524_005_consume_credits_function.sql` com função `consume_credits` exatamente como descrita em `data-model.md` seção 4.3
 2.8. Criar migration `20260524_006_expire_credits_function.sql` com `expire_old_credits`
 2.9. Aplicar todas as migrations no Supabase

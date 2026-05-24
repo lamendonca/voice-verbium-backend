@@ -14,6 +14,9 @@ Banco PostgreSQL gerenciado pelo Supabase. Acesso:
 - **Frontend** (Lovable): via Supabase SDK com chave `anon`, sempre protegido por RLS
 - **Backend** (NestJS): via Supabase SDK com `service_role`, bypassa RLS
 
+> **Multi-tenancy (decisão posterior — ver `CLAUDE.md` → Decisões arquiteturais):**
+> Todos os objetos descritos abaixo vivem no schema **`voice`**, não em `public`. O projeto Supabase é compartilhado entre produtos da Verbium; isolamento é por schema. Cada migration deve começar com `CREATE SCHEMA IF NOT EXISTS voice;` e `SET search_path TO voice, public;`. RLS continua sendo `auth.uid() = user_id` (auth schema é compartilhado). O trigger `handle_new_user` da §4.1 **não é criado** — `voice.profiles` nasce sob demanda no primeiro acesso autenticado (Fase 4).
+
 Princípios:
 - **Defense in depth:** RLS sempre ativa, mesmo com service_role
 - **Soft delete não é usado:** dados sensíveis (LGPD) são hard-deleted
@@ -280,22 +283,11 @@ ALTER TABLE low_credit_notifications ENABLE ROW LEVEL SECURITY;
 
 ## 4. Funções e triggers
 
-### 4.1 Auto-criar profile no signup
+### 4.1 ~~Auto-criar profile no signup~~ — **REMOVIDO**
 
-```sql
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
-BEGIN
-  INSERT INTO public.profiles (id, email)
-  VALUES (NEW.id, NEW.email);
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
-```
+> **Decisão posterior:** `auth.users` é compartilhado entre todos os produtos no mesmo projeto Supabase (multi-tenancy via schema). Disparar trigger que cria `voice.profiles` para qualquer signup criaria entradas para usuários de outros produtos que nunca usaram o voice.
+>
+> **Em vez disso:** `voice.profiles` é criado **sob demanda** pelo backend NestJS no primeiro acesso autenticado (Fase 4 — provavelmente em `UsersService.ensureProfile(userId, email)` chamado por guard ou interceptor antes de qualquer rota autenticada).
 
 ### 4.2 Atualizar `updated_at` automaticamente
 
