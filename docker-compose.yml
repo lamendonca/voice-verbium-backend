@@ -5,26 +5,15 @@ services:
     env_file: .env
     expose:
       - "3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.voice-api.rule=Host(`api.verbium.com.br`)"
+      - "traefik.http.routers.voice-api.entrypoints=websecure"
+      - "traefik.http.routers.voice-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.voice-api.loadbalancer.server.port=3000"
     networks:
-      - web
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks:
-      - web
-
-volumes:
-  caddy_data:
-  caddy_config:
+      - traefik-network
 
 networks:
-  web:
+  traefik-network:
+    external: true
